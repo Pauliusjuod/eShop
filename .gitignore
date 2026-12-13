@@ -1,0 +1,9 @@
+.vs/
+bin/
+obj/
+*.user
+*.suo
+
+eshop.db
+eshop.db-shm
+eshop.db-wal

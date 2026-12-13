@@ -1,0 +1,29 @@
+﻿@page "/cart"
+@rendermode InteractiveServer
+@using eShop.Models
+@inject CartService CartService
+
+<PageTitle>Prekiu krepselis</PageTitle>
+<h1>Jusu krepselis</h1>
+<div class="cart-list">
+    @foreach (Product product in CartService.GetItems())
+    {
+        <div class="cart-item">
+            <span class="cart-item-name">@product.Name</span>
+            <span>@product.Price.ToString("C")</span>
+            <button class="btn btn-outline-danger btn-sm" @onclick="() => CartService.Remove(product)">Istrinti</button>
+        </div>
+    }
+</div>
+<p><strong>Viso: @CartService.GetTotal().ToString("C")</strong></p>
+
+@if (CartService.GetItems().Count > 0)
+{
+    <a href="/checkout" class="btn btn-primary">Pirkti</a>
+}
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await CartService.InitAsync();
+    }
+}

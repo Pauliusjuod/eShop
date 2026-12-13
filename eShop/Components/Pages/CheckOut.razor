@@ -1,0 +1,55 @@
+﻿@page "/checkout"
+@rendermode InteractiveServer
+@using eShop.Models
+@inject CartService CartService
+@inject OrderService OrderService
+@inject NavigationManager Navigation
+
+<PageTitle>Uzsakymo pateikimas</PageTitle>
+<h1>Uzsakymo pateikimas</h1>
+
+@if(CartService.GetItems().Count == 0)
+{
+    <p>Jusu krepselis tuscias</p>
+}
+else
+{
+    <div class="order-summary">
+        <h3>Jusu uzsakymas</h3>
+        @foreach(var product in CartService.GetItems())
+        {
+            <p>@product.Name - @product.Price.ToString("C")</p>
+        }
+        <p><strong>Viso: @CartService.GetTotal().ToString("C")</strong></p>
+    </div>
+
+    <div class="form-card">
+        <EditForm Model="this" OnValidSubmit="SubmitOrder">
+            <div class="form-group">
+                <label>Vardas:</label>
+                <InputText class="form-control" @bind-Value="customerName" />
+            </div>
+            <div class="form-group">
+                <label>Adresas:</label>
+                <InputText class="form-control" @bind-Value="address" />
+            </div>
+            <button type="submit" class="btn btn-primary">Patvirtinti uzsakyma</button>
+        </EditForm>
+    </div>
+}
+
+@code{
+    private string customerName = "";
+    private string address = "";
+
+    private void SubmitOrder()
+    {
+        OrderService.PlaceOrder(customerName, address, CartService.GetItems());
+        CartService.Clear();
+        Navigation.NavigateTo("/order-confirmation");
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        await CartService.InitAsync();
+    }
+}

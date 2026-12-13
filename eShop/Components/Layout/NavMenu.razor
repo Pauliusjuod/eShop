@@ -1,0 +1,49 @@
+﻿@using eShop.Models
+@rendermode InteractiveServer
+@implements IDisposable
+@inject CartService CartService
+
+<header class="topbar">
+    <a class="brand" href="">eShop</a>
+
+    <nav class="topnav">
+        <NavLink class="topnav-link" href="" Match="NavLinkMatch.All">Pradzia</NavLink>
+        <NavLink class="topnav-link" href="products">Prekes</NavLink>
+        <NavLink class="topnav-link" href="cart">
+            Krepselis
+            @if (CartService.Count() > 0)
+            {
+                <span class="cart-badge">@CartService.Count()</span>
+            }
+        </NavLink>
+
+        <AuthorizeView>
+            <Authorized>
+                <NavLink class="topnav-link" href="admin">Admin</NavLink>
+                <form action="/logout" method="post" class="logout-form">
+                    <button type="submit" class="topnav-link">Atsijungti</button>
+                </form>
+            </Authorized>
+            <NotAuthorized>
+                <NavLink class="topnav-link" href="login">Prisijungti</NavLink>
+            </NotAuthorized>
+        </AuthorizeView>
+    </nav>
+</header>
+
+@code {
+    protected override void OnInitialized()
+    {
+        CartService.OnChange += StateHasChanged;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CartService.InitAsync();
+    }
+
+    public void Dispose()
+    {
+        CartService.OnChange -= StateHasChanged;
+    }
+}

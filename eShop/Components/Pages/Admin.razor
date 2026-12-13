@@ -1,0 +1,110 @@
+﻿@page "/admin"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@using eShop.Models
+@inject ProductService ProductService
+
+<PageTitle>Admin - Prekiu valdymas</PageTitle>
+<h1>Prekiu valdymas</h1>
+
+<h3>@(editingProduct.Id == 0 ? "Nauja preke" : "Redaguoti preke")</h3>
+
+<div class="form-card">
+    <EditForm Model="editingProduct" OnValidSubmit="SaveProduct">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <div class="form-group">
+            <label>Pavadinimas:</label>
+            <InputText class="form-control" @bind-Value="editingProduct.Name" />
+        </div>
+        <div class="form-group">
+            <label>Kaina:</label>
+            <InputNumber class="form-control" @bind-Value="editingProduct.Price" />
+        </div>
+        <div class="form-group">
+            <label>Aprasymas:</label>
+            <InputText class="form-control" @bind-Value="editingProduct.Description" />
+        </div>
+        <div class="form-group">
+            <label>Nuotraukos nuoroda:</label>
+            <InputText class="form-control" @bind-Value="editingProduct.ImageUrl" />
+        </div>
+        <div class="form-group">
+            <label>Kategorija:</label>
+            <InputText class="form-control" @bind-Value="editingProduct.Category" />
+        </div>
+        <button type="submit" class="btn btn-primary">Issaugoti</button>
+        @if (editingProduct.Id != 0)
+        {
+            <button type="button" class="btn btn-secondary" @onclick="CancelEdit">Atsaukti</button>
+        }
+    </EditForm>
+</div>
+
+<hr />
+
+<h3>Visos prekes</h3>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Pavadinimas</th>
+            <th>Kaina</th>
+            <th>Kategorija</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var product in ProductService.GetAllProducts())
+        {
+            <tr>
+                <td>@product.Name</td>
+                <td>@product.Price.ToString("C")</td>
+                <td>@product.Category</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" @onclick="() => EditProduct(product)">Redaguoti</button>
+                    <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteProduct(product.Id)">Istrinti</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private Product editingProduct = new Product();
+
+    private void EditProduct(Product product)
+    {
+        editingProduct = new Product
+        {
+            Id = product.Id,
+            Name = product.Name,
+            Price = product.Price,
+            Description = product.Description,
+            ImageUrl = product.ImageUrl,
+            Category = product.Category
+        };
+    }
+
+    private void CancelEdit()
+    {
+        editingProduct = new Product();
+    }
+
+    private void SaveProduct()
+    {
+        if (editingProduct.Id == 0)
+        {
+            ProductService.AddProduct(editingProduct);
+        }
+        else
+        {
+            ProductService.UpdateProduct(editingProduct);
+        }
+        editingProduct = new Product();
+    }
+
+    private void DeleteProduct(int id)
+    {
+        ProductService.DeleteProduct(id);
+    }
+}

@@ -1,0 +1,62 @@
+﻿@using eShop.Models
+@rendermode InteractiveServer
+@implements IDisposable
+@inject ProductService ProductService
+@inject CategoryState CategoryState
+@inject NavigationManager Navigation
+
+@if (ShouldShow())
+{
+    <aside class="category-sidebar">
+        <h2>Kategorijos</h2>
+        <button class="category-item @(CategoryState.SelectedCategory == "" ? "active" : "")" @onclick='() => Select("")'>Visos</button>
+        @foreach (var category in categories)
+        {
+            <button class="category-item @(CategoryState.SelectedCategory == category ? "active" : "")" @onclick="() => Select(category)">@category</button>
+        }
+    </aside>
+}
+
+@code {
+    private List<string> categories = new();
+
+    protected override void OnInitialized()
+    {
+        categories = ProductService.GetAllProducts()
+            .Select(p => p.Category)
+            .Where(c => !string.IsNullOrWhiteSpace(c))
+            .Distinct()
+            .ToList();
+
+        CategoryState.OnChange += StateHasChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private bool ShouldShow()
+    {
+        var path = new Uri(Navigation.Uri).AbsolutePath.ToLowerInvariant();
+        return path == "/" || path == "/products" || path.StartsWith("/product/");
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void Select(string category)
+    {
+        CategoryState.Select(category);
+
+        var path = new Uri(Navigation.Uri).AbsolutePath;
+        if (path != "/" && path != "/products")
+        {
+            Navigation.NavigateTo("/products");
+        }
+    }
+
+    public void Dispose()
+    {
+        CategoryState.OnChange -= StateHasChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

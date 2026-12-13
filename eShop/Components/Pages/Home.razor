@@ -1,0 +1,50 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@implements IDisposable
+@using eShop.Models
+@inject ProductService ProductService
+@inject CategoryState CategoryState
+
+<PageTitle>eShop</PageTitle>
+
+<div class="hero">
+    <h1>Sveiki atvyke i eShop</h1>
+    <p>Drabuziai, aksesuarai ir avalyne vienoje vietoje.</p>
+    <a href="/products" class="btn btn-primary btn-lg">Perziureti preke</a>
+</div>
+
+<h2>@(string.IsNullOrEmpty(CategoryState.SelectedCategory) ? "Rekomenduojamos prekes" : $"Rekomenduojamos prekes: {CategoryState.SelectedCategory}")</h2>
+<div class="product-list">
+    @foreach (var product in RecommendedProducts())
+    {
+        <a href="/product/@product.Id" class="product-card">
+            <img src="@product.ImageUrl" alt="@product.Name" />
+            <h3>@product.Name</h3>
+            <p>@product.Price.ToString("C")</p>
+        </a>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        CategoryState.OnChange += StateHasChanged;
+    }
+
+    private List<Product> RecommendedProducts()
+    {
+        var products = ProductService.GetAllProducts();
+
+        if (!string.IsNullOrWhiteSpace(CategoryState.SelectedCategory))
+        {
+            products = products.Where(p => p.Category == CategoryState.SelectedCategory).ToList();
+        }
+
+        return products.Take(3).ToList();
+    }
+
+    public void Dispose()
+    {
+        CategoryState.OnChange -= StateHasChanged;
+    }
+}

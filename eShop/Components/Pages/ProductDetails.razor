@@ -1,0 +1,46 @@
+﻿@page "/product/{Id:int}"
+@using eShop.Models
+@rendermode InteractiveServer
+@inject ProductService ProductService
+@inject CartService CartService
+
+@if(product is null)
+{
+    <p>Preke nerasta</p>
+}
+else
+{
+    <PageTitle>@product.Name</PageTitle>
+
+    <div class="product-details">
+        <img src="@product.ImageUrl" alt="@product.Name" />
+        <div class="product-info">
+            <h1>@product.Name</h1>
+            <p>@product.Description</p>
+            <p class="price">@product.Price.ToString("C")</p>
+            <button class="btn btn-primary" @onclick="x => AddToCart(product)">I krepseli</button>
+        </div>
+    </div>
+}
+
+@code{
+    [Parameter]
+    public int Id { get; set; }
+    private Product? product;
+    protected override void OnInitialized()
+    {
+        product = ProductService.GetById(Id);
+    }
+    protected void AddToCart(Product product)
+    {
+        if(product != null)
+        {
+            CartService.Add(product);
+        }
+       
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        await CartService.InitAsync();
+    }
+}

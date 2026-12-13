@@ -1,0 +1,62 @@
+﻿@page "/products"
+@using eShop.Models
+@rendermode InteractiveServer
+@implements IDisposable
+@inject ProductService ProductService
+@inject CategoryState CategoryState
+
+<PageTitle>Prekes</PageTitle>
+<h1>@(string.IsNullOrEmpty(CategoryState.SelectedCategory) ? "Musu prekes" : CategoryState.SelectedCategory)</h1>
+
+<input type="text" placeholder="Ieskoti prekes..." @bind-Value="searchTerm" @bind-Value:event="oninput" />
+
+@{
+    var filtered = FilteredProducts();
+}
+
+@if (!filtered.Any())
+{
+    <p>Prekiu nerasta.</p>
+}
+
+<div class="product-list">
+    @foreach (var product in filtered)
+    {
+        <a href="/product/@product.Id" class="product-card">
+            <img src="@product.ImageUrl" alt="@product.Name" />
+            <h3>@product.Name</h3>
+            <p>@product.Price.ToString("C")</p>
+        </a>
+    }
+</div>
+
+@code {
+    private string searchTerm = "";
+
+    protected override void OnInitialized()
+    {
+        CategoryState.OnChange += StateHasChanged;
+    }
+
+    private List<Product> FilteredProducts()
+    {
+        var products = ProductService.GetAllProducts();
+
+        if (!string.IsNullOrWhiteSpace(CategoryState.SelectedCategory))
+        {
+            products = products.Where(p => p.Category == CategoryState.SelectedCategory).ToList();
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            products = products.Where(p => p.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
+        return products;
+    }
+
+    public void Dispose()
+    {
+        CategoryState.OnChange -= StateHasChanged;
+    }
+}
