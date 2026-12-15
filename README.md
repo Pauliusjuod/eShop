@@ -21,6 +21,15 @@ This is a learning/portfolio project. Payments are not implemented.
 - **Admin statistics page**: revenue, items sold, top products, recent orders
 - **Quantity selection** on product pages and in the cart; "add to cart" button directly on product cards
 <img width="1905" height="1031" alt="image" src="https://github.com/user-attachments/assets/c34d02d7-4292-485e-9041-00a989d0a1e0" />
+<img width="1919" height="1031" alt="image" src="https://github.com/user-attachments/assets/77fe8594-96c0-4d56-9e9b-60e87362cca9" />
+<img width="1903" height="1030" alt="image" src="https://github.com/user-attachments/assets/5f01060b-289e-4702-87d3-465329040d28" />
+<img width="1904" height="1031" alt="image" src="https://github.com/user-attachments/assets/d93de508-d56b-4e07-8bf9-0882404bd749" />
+<img width="1919" height="1031" alt="image" src="https://github.com/user-attachments/assets/3ca9dc4c-02a2-4dbb-9d3e-fa96ff4a2b4c" />
+<img width="1919" height="1031" alt="image" src="https://github.com/user-attachments/assets/4fb02839-8380-4bcf-8a63-aa917e5a8324" />
+
+
+
+
 
 ## Tech stack
 
