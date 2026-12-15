@@ -20,6 +20,7 @@ This is a learning/portfolio project. Payments are not implemented.
 - **Order history** for each logged-in user
 - **Admin statistics page**: revenue, items sold, top products, recent orders
 - **Quantity selection** on product pages and in the cart; "add to cart" button directly on product cards
+<img width="1905" height="1031" alt="image" src="https://github.com/user-attachments/assets/c34d02d7-4292-485e-9041-00a989d0a1e0" />
 
 ## Tech stack
 
