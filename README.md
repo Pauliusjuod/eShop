@@ -16,6 +16,10 @@ This is a learning/portfolio project. Payments are not implemented.
 - **Authentication** with ASP.NET Core Identity (cookie based login and logout)
 - **Admin panel** (`/admin`, login required) to add, edit and delete products, with form validation
 - **Responsive layout**: top navigation bar, category sidebar that collapses on small screens, footer
+- - **User registration and login** with roles (Admin / Customer)
+- **Order history** for each logged-in user
+- **Admin statistics page**: revenue, items sold, top products, recent orders
+- **Quantity selection** on product pages and in the cart; "add to cart" button directly on product cards
 
 ## Tech stack
 
