@@ -1,0 +1,92 @@
+﻿@page "/statistics"
+@attribute [Authorize(Roles = "Admin")]
+@rendermode InteractiveServer
+@using eShop.Models
+@inject StatisticsService StatisticsService
+
+<PageTitle>Statistika</PageTitle>
+<h1>Pardavimu statistika</h1>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <span class="stat-label">Bendros pajamos</span>
+        <span class="stat-value">@stats.TotalRevenue.ToString("C")</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Pajamos per 7 dienas</span>
+        <span class="stat-value">@stats.Last7DaysRevenue.ToString("C")</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Uzsakymu</span>
+        <span class="stat-value">@stats.OrderCount</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Parduota prekiu</span>
+        <span class="stat-value">@stats.ItemsSold</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Vidutinis uzsakymas</span>
+        <span class="stat-value">@stats.AverageOrder.ToString("C")</span>
+    </div>
+</div>
+
+<h2>Populiariausios prekes</h2>
+@if (stats.TopProducts.Count == 0)
+{
+    <p>Dar nera pardavimu.</p>
+}
+else
+{
+    <div class="bar-list">
+        @foreach (var product in stats.TopProducts)
+        {
+            <div class="bar-row">
+                <span class="bar-name">@product.Name</span>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width:@(Percent(product))%"></div>
+                </div>
+                <span class="bar-value">@product.Quantity vnt. &middot; @product.Revenue.ToString("C")</span>
+            </div>
+        }
+    </div>
+}
+
+<h2>Paskutiniai uzsakymai</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Data</th>
+            <th>Klientas</th>
+            <th>Prekiu</th>
+            <th>Suma</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var order in stats.RecentOrders)
+        {
+            <tr>
+                <td>@order.Id</td>
+                <td>@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@order.CustomerName</td>
+                <td>@order.Items.Count</td>
+                <td>@order.Total.ToString("C")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private SalesStats stats = new();
+
+    protected override void OnInitialized()
+    {
+        stats = StatisticsService.GetStats();
+    }
+
+    private int Percent(ProductSales product)
+    {
+        var max = stats.TopProducts.Max(p => p.Quantity);
+        return max == 0 ? 0 : (int)(product.Quantity * 100.0 / max);
+    }
+}

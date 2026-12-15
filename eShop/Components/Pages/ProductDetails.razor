@@ -1,10 +1,10 @@
 ﻿@page "/product/{Id:int}"
-@using eShop.Models
 @rendermode InteractiveServer
+@using eShop.Models
 @inject ProductService ProductService
 @inject CartService CartService
 
-@if(product is null)
+@if (product is null)
 {
     <p>Preke nerasta</p>
 }
@@ -18,29 +18,52 @@ else
             <h1>@product.Name</h1>
             <p>@product.Description</p>
             <p class="price">@product.Price.ToString("C")</p>
-            <button class="btn btn-primary" @onclick="x => AddToCart(product)">I krepseli</button>
+
+            <div class="qty-row">
+                <div class="qty-control">
+                    <button type="button" @onclick="() => ChangeQuantity(-1)">−</button>
+                    <input type="number" min="1" max="99" @bind="quantity" />
+                    <button type="button" @onclick="() => ChangeQuantity(1)">+</button>
+                </div>
+                <button class="btn btn-primary" @onclick="AddToCart">I krepseli</button>
+            </div>
+
+            @if (message is not null)
+            {
+                <p class="added-note">@message</p>
+            }
         </div>
     </div>
 }
 
-@code{
+@code {
     [Parameter]
     public int Id { get; set; }
+
     private Product? product;
-    protected override void OnInitialized()
-    {
-        product = ProductService.GetById(Id);
-    }
-    protected void AddToCart(Product product)
-    {
-        if(product != null)
-        {
-            CartService.Add(product);
-        }
-       
-    }
+    private int quantity = 1;
+    private string? message;
+
     protected override async Task OnInitializedAsync()
     {
+        product = ProductService.GetById(Id);
         await CartService.InitAsync();
+    }
+
+    private void ChangeQuantity(int change)
+    {
+        quantity = Math.Clamp(quantity + change, 1, 99);
+    }
+
+    private void AddToCart()
+    {
+        if (product is null)
+        {
+            return;
+        }
+
+        quantity = Math.Clamp(quantity, 1, 99);
+        CartService.Add(product, quantity);
+        message = $"Idetas i krepseli: {quantity} vnt.";
     }
 }

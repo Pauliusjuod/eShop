@@ -10,11 +10,13 @@ builder.Services.AddCascadingAuthenticationState();
 
 builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
 builder.Services.ConfigureApplicationCookie(options =>
-{options.LoginPath = "/login";}
-);
-builder.Services.AddIdentityCore<IdentityUser>().AddEntityFrameworkStores<AppDbContext>().AddSignInManager();
+{
+    options.LoginPath = "/login";
+    options.AccessDeniedPath = "/access-denied";
+});
+builder.Services.AddIdentityCore<IdentityUser>().AddRoles<IdentityRole>().AddEntityFrameworkStores<AppDbContext>().AddSignInManager();
 builder.Services.AddAuthorization();
-
+builder.Services.AddScoped<StatisticsService>();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite("Data source=eshop.db"));
@@ -71,17 +73,28 @@ using (var scope = app.Services.CreateScope())
 }
 using (var scope = app.Services.CreateScope())
 {
-    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
-    var existingUser = await userManager.FindByEmailAsync("admin@eshop.lt");
-    if (existingUser is null)
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    if (!await roleManager.RoleExistsAsync("Admin"))
     {
-        var adminUser = new IdentityUser
+        await roleManager.CreateAsync(new IdentityRole("Admin"));
+    }
+
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+    var adminUser = await userManager.FindByEmailAsync("admin@eshop.lt");
+    if (adminUser is null)
+    {
+        adminUser = new IdentityUser
         {
             UserName = "admin@eshop.lt",
             Email = "admin@eshop.lt",
             EmailConfirmed = true
         };
         await userManager.CreateAsync(adminUser, "Admin123!");
+    }
+
+    if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
+    {
+        await userManager.AddToRoleAsync(adminUser, "Admin");
     }
 }
 app.MapPost("/logout", async (SignInManager<IdentityUser> SignInManager) =>

@@ -25,6 +25,7 @@
         </div>
         <button type="submit" class="btn btn-primary">Prisijungti</button>
     </EditForm>
+    <p class="form-note">Neturite paskyros? <a href="/register">Registruokitės</a></p>
 </div>
 
 @code{
@@ -38,7 +39,7 @@
             Input.Email, Input.Password, isPersistent: false,lockoutOnFailure:false);
         if (result.Succeeded)
         {
-            Navigation.NavigateTo("/admin", forceLoad: true);
+            Navigation.NavigateTo("/", forceLoad: true);
         }
         else
         {

@@ -19,13 +19,18 @@
 
         <AuthorizeView>
             <Authorized>
-                <NavLink class="topnav-link" href="admin">Admin</NavLink>
+                <NavLink class="topnav-link" href="orders">Uzsakymai</NavLink>
+                <AuthorizeView Roles="Admin" Context="adminContext">
+                    <NavLink class="topnav-link" href="admin">Admin</NavLink>
+                    <NavLink class="topnav-link" href="statistics">Statistika</NavLink>
+                </AuthorizeView>
                 <form action="/logout" method="post" class="logout-form">
                     <button type="submit" class="topnav-link">Atsijungti</button>
                 </form>
             </Authorized>
             <NotAuthorized>
                 <NavLink class="topnav-link" href="login">Prisijungti</NavLink>
+                <NavLink class="topnav-link" href="register">Registruotis</NavLink>
             </NotAuthorized>
         </AuthorizeView>
     </nav>

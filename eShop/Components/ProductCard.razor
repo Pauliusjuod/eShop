@@ -1,0 +1,32 @@
+﻿@using eShop.Models
+@inject CartService CartService
+
+<div class="product-card">
+    <a href="/product/@Item.Id" class="product-card-link">
+        <img src="@Item.ImageUrl" alt="@Item.Name" />
+        <h3>@Item.Name</h3>
+        <p>@Item.Price.ToString("C")</p>
+    </a>
+    <div class="product-card-actions">
+        <button class="btn btn-primary btn-sm" @onclick="AddToCart">
+            @(added ? "Idetas ✓" : "I krepseli")
+        </button>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public Product Item { get; set; } = default!;
+
+    private bool added;
+
+    private async Task AddToCart()
+    {
+        await CartService.InitAsync();
+        CartService.Add(Item);
+
+        added = true;
+        await Task.Delay(1200);
+        added = false;
+    }
+}

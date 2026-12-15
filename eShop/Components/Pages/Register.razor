@@ -1,0 +1,78 @@
+﻿@page "/register"
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<IdentityUser> UserManager
+@inject SignInManager<IdentityUser> SignInManager
+@inject NavigationManager Navigation
+
+<PageTitle>Registracija</PageTitle>
+<h1>Registracija</h1>
+
+@if (errors.Count > 0)
+{
+    <div class="form-errors">
+        @foreach (var error in errors)
+        {
+            <p>@error</p>
+        }
+    </div>
+}
+
+<div class="form-card">
+    <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <div class="form-group">
+            <label>El. pastas:</label>
+            <InputText class="form-control" @bind-Value="Input.Email" />
+        </div>
+        <div class="form-group">
+            <label>Slaptazodis:</label>
+            <InputText class="form-control" type="password" @bind-Value="Input.Password" />
+        </div>
+        <div class="form-group">
+            <label>Pakartokite slaptazodi:</label>
+            <InputText class="form-control" type="password" @bind-Value="Input.ConfirmPassword" />
+        </div>
+        <button type="submit" class="btn btn-primary">Registruotis</button>
+    </EditForm>
+    <p class="form-note">Jau turite paskyra? <a href="/login">Prisijunkite</a></p>
+</div>
+
+@code {
+    private List<string> errors = new();
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = new();
+
+    private async Task RegisterUser()
+    {
+        errors.Clear();
+
+        var user = new IdentityUser { UserName = Input.Email, Email = Input.Email };
+        var result = await UserManager.CreateAsync(user, Input.Password);
+
+        if (!result.Succeeded)
+        {
+            errors = result.Errors.Select(e => e.Description).ToList();
+            return;
+        }
+
+        await SignInManager.SignInAsync(user, isPersistent: false);
+        Navigation.NavigateTo("/", forceLoad: true);
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessage = "Iveskite el. pasta")]
+        [EmailAddress(ErrorMessage = "Neteisingas el. pasto formatas")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Iveskite slaptazodi")]
+        public string Password { get; set; } = "";
+
+        [Required(ErrorMessage = "Pakartokite slaptazodi")]
+        [Compare(nameof(Password), ErrorMessage = "Slaptazodziai nesutampa")]
+        public string ConfirmPassword { get; set; } = "";
+    }
+}

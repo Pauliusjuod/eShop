@@ -3,24 +3,48 @@
 @using eShop.Models
 @inject CartService CartService
 
-<PageTitle>Prekiu krepselis</PageTitle>
+<PageTitle>Krepselis</PageTitle>
 <h1>Jusu krepselis</h1>
-<div class="cart-list">
-    @foreach (Product product in CartService.GetItems())
+
+@if (CartService.Count() == 0)
+{
+    <p>Krepselis tuscias.</p>
+    <a href="/products" class="btn btn-primary">Perziureti preke</a>
+}
+else
+{
+    @foreach (var line in CartService.GetLines())
     {
         <div class="cart-item">
-            <span class="cart-item-name">@product.Name</span>
-            <span>@product.Price.ToString("C")</span>
-            <button class="btn btn-outline-danger btn-sm" @onclick="() => CartService.Remove(product)">Istrinti</button>
+            <img class="cart-item-img" src="@line.Product.ImageUrl" alt="" />
+            <div class="cart-item-info">
+                <a class="cart-item-name" href="/product/@line.Product.Id">@line.Product.Name</a>
+                <span class="cart-item-unit">@line.Product.Price.ToString("C") / vnt.</span>
+            </div>
+
+            <div class="qty-control">
+                <button type="button" disabled="@(line.Quantity <= 1)"
+                        @onclick="() => CartService.SetQuantity(line.Product, line.Quantity - 1)">
+                    −
+                </button>
+                <span class="qty-value">@line.Quantity</span>
+                <button type="button" disabled="@(line.Quantity >= 99)"
+                        @onclick="() => CartService.SetQuantity(line.Product, line.Quantity + 1)">
+                    +
+                </button>
+            </div>
+
+            <span class="cart-item-total">@line.LineTotal.ToString("C")</span>
+            <button class="btn btn-outline-danger btn-sm" @onclick="() => CartService.Remove(line.Product)">Istrinti</button>
         </div>
     }
-</div>
-<p><strong>Viso: @CartService.GetTotal().ToString("C")</strong></p>
 
-@if (CartService.GetItems().Count > 0)
-{
-    <a href="/checkout" class="btn btn-primary">Pirkti</a>
+    <div class="cart-summary">
+        <p class="cart-total">Viso: <strong>@CartService.GetTotal().ToString("C")</strong></p>
+        <a href="/checkout" class="btn btn-primary">Pirkti</a>
+    </div>
 }
+
 @code {
     protected override async Task OnInitializedAsync()
     {

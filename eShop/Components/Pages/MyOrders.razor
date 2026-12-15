@@ -1,0 +1,56 @@
+﻿@page "/orders"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@using System.Security.Claims
+@using eShop.Models
+@inject OrderService OrderService
+@inject AuthenticationStateProvider AuthProvider
+
+<PageTitle>Mano uzsakymai</PageTitle>
+<h1>Mano uzsakymai</h1>
+
+@if (orders is null)
+{
+    <p>Kraunama...</p>
+}
+else if (orders.Count == 0)
+{
+    <p>Dar neturite uzsakymu.</p>
+    <a href="/products" class="btn btn-primary">Perziureti preke</a>
+}
+else
+{
+    @foreach (var order in orders)
+    {
+        <div class="order-card">
+            <div class="order-header">
+                <div>
+                    <strong>Uzsakymas #@order.Id</strong>
+                    <span class="order-date">@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</span>
+                </div>
+                <strong>@order.Total.ToString("C")</strong>
+            </div>
+            <ul class="order-items">
+                @foreach (var group in order.Items.GroupBy(i => i.ProductName))
+                {
+                    <li>
+                        <span>@group.Key × @group.Count()</span>
+                        <span>@group.Sum(i => i.Price).ToString("C")</span>
+                    </li>
+                }
+            </ul>
+            <p class="order-address">Pristatymo adresas: @order.Address</p>
+        </div>
+    }
+}
+
+@code {
+    private List<Order>? orders;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        var userId = state.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        orders = userId is null ? new List<Order>() : OrderService.GetOrdersForUser(userId);
+    }
+}

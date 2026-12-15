@@ -4,8 +4,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace eShop.Models
 {
+    public class CartLine
+    {
+        public Product Product { get; set; } = null!;
+        public int Quantity { get; set; }
+        public decimal LineTotal => Product.Price * Quantity;
+    }
+
     public class CartService
     {
+        private const int MaxQuantity = 99;
+
         private readonly AppDbContext context;
         private readonly AuthenticationStateProvider authProvider;
 
@@ -70,36 +79,87 @@ namespace eShop.Models
             return new List<Product>(items);
         }
 
-        public void Add(Product product)
+        // Prekes sugrupuotos pagal pavadinima su kiekiu (krepselio puslapiui)
+        public List<CartLine> GetLines()
         {
-            items.Add(product);
+            return items
+                .GroupBy(p => p.Id)
+                .Select(g => new CartLine { Product = g.First(), Quantity = g.Count() })
+                .ToList();
+        }
+
+        public int GetQuantity(Product product)
+        {
+            return items.Count(p => p.Id == product.Id);
+        }
+
+        public void Add(Product product, int quantity = 1)
+        {
+            var room = MaxQuantity - GetQuantity(product);
+            quantity = Math.Min(quantity, room);
+            if (quantity <= 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < quantity; i++)
+            {
+                items.Add(product);
+            }
 
             if (userId != null)
             {
-                context.CartItems.Add(new CartItem { UserId = userId, ProductId = product.Id });
+                for (int i = 0; i < quantity; i++)
+                {
+                    context.CartItems.Add(new CartItem { UserId = userId, ProductId = product.Id });
+                }
                 context.SaveChanges();
             }
 
             OnChange?.Invoke();
         }
 
+        public void SetQuantity(Product product, int quantity)
+        {
+            quantity = Math.Clamp(quantity, 0, MaxQuantity);
+            var current = GetQuantity(product);
+
+            if (quantity > current)
+            {
+                Add(product, quantity - current);
+            }
+            else if (quantity < current)
+            {
+                RemoveUnits(product, current - quantity);
+            }
+        }
+
+        // Pasalina visa preke is krepselio
         public void Remove(Product product)
         {
-            var existing = items.FirstOrDefault(p => p.Id == product.Id);
-            if (existing != null)
+            SetQuantity(product, 0);
+        }
+
+        private void RemoveUnits(Product product, int count)
+        {
+            for (int i = 0; i < count; i++)
             {
-                items.Remove(existing);
+                var index = items.FindLastIndex(p => p.Id == product.Id);
+                if (index >= 0)
+                {
+                    items.RemoveAt(index);
+                }
             }
 
             if (userId != null)
             {
-                var row = context.CartItems
-                    .FirstOrDefault(c => c.UserId == userId && c.ProductId == product.Id);
-                if (row != null)
-                {
-                    context.CartItems.Remove(row);
-                    context.SaveChanges();
-                }
+                var rows = context.CartItems
+                    .Where(c => c.UserId == userId && c.ProductId == product.Id)
+                    .OrderByDescending(c => c.Id)
+                    .Take(count)
+                    .ToList();
+                context.CartItems.RemoveRange(rows);
+                context.SaveChanges();
             }
 
             OnChange?.Invoke();
@@ -124,6 +184,7 @@ namespace eShop.Models
             return items.Sum(p => p.Price);
         }
 
+        // Is viso vienetu (rodoma meniu ziedelyje)
         public int Count()
         {
             return items.Count;

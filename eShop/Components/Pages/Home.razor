@@ -17,11 +17,7 @@
 <div class="product-list">
     @foreach (var product in RecommendedProducts())
     {
-        <a href="/product/@product.Id" class="product-card">
-            <img src="@product.ImageUrl" alt="@product.Name" />
-            <h3>@product.Name</h3>
-            <p>@product.Price.ToString("C")</p>
-        </a>
+        <ProductCard Item="product" />
     }
 </div>
 

@@ -4,6 +4,8 @@
 @inject CartService CartService
 @inject OrderService OrderService
 @inject NavigationManager Navigation
+@using System.Security.Claims
+@inject AuthenticationStateProvider AuthProvider
 
 <PageTitle>Uzsakymo pateikimas</PageTitle>
 <h1>Uzsakymo pateikimas</h1>
@@ -16,9 +18,9 @@ else
 {
     <div class="order-summary">
         <h3>Jusu uzsakymas</h3>
-        @foreach(var product in CartService.GetItems())
+        @foreach (var line in CartService.GetLines())
         {
-            <p>@product.Name - @product.Price.ToString("C")</p>
+            <p>@line.Product.Name × @line.Quantity: @line.LineTotal.ToString("C")</p>
         }
         <p><strong>Viso: @CartService.GetTotal().ToString("C")</strong></p>
     </div>
@@ -42,9 +44,12 @@ else
     private string customerName = "";
     private string address = "";
 
-    private void SubmitOrder()
+    private async Task SubmitOrder()
     {
-        OrderService.PlaceOrder(customerName, address, CartService.GetItems());
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        var userId = state.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        OrderService.PlaceOrder(userId, customerName, address, CartService.GetItems());
         CartService.Clear();
         Navigation.NavigateTo("/order-confirmation");
     }
